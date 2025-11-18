@@ -1,98 +1,108 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { View, Text, Pressable, StyleSheet, Vibration } from "react-native";
+import { useAudioPlayer } from "expo-audio";
+import { useCounterStore } from "@/hooks/use-counter-store";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const audioSource = require("../../assets/radha.mp3");
 
-export default function HomeScreen() {
+export default function AutoCounterPage() {
+  const { count, increment, loadTodayCount } = useCounterStore();
+  const [autoMode, setAutoMode] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const player = useAudioPlayer(audioSource);
+
+  // Load today's count on mount
+  useEffect(() => {
+    loadTodayCount();
+  }, [loadTodayCount]);
+
+  const playSound = () => {
+    try {
+      player.seekTo(0.5);
+      player.play();
+    } catch (e) {
+      console.log("Audio play error:", e);
+    }
+  };
+
+  const autoIncrement = useCallback(() => {
+    increment();
+    playSound();
+  }, [increment, playSound]);
+
+  const handlePress = () => {
+    setAutoMode((prev) => !prev);
+  };
+
+
+  useEffect(() => {
+    if (autoMode) {
+      autoIncrement(); // first increment
+    }
+  }, [autoMode]);
+  useEffect(() => {
+  if (autoMode) {
+    intervalRef.current = setInterval(() => {
+      autoIncrement();
+    }, 1000);
+  } else {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  }
+
+  return () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
+}, [autoMode]);
+
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <Pressable style={styles.container} onPress={handlePress}>
+      <View style={styles.inner}>
+        <Text style={styles.title}>🙏 Naam Jaap Counter 🙏</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <Text style={styles.count}>{count}</Text>
+
+        <Text style={styles.subtitle}>
+          Tap anywhere to start/stop Auto Chant
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#FDF3E7",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  inner: {
+    alignItems: "center",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  title: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: "#8B0000",
+    marginBottom: 16,
+    textShadowColor: "rgba(139, 0, 0, 0.3)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 3,
+  },
+  count: {
+    fontSize: 110,
+    fontWeight: "900",
+    color: "#D97706",
+    textShadowColor: "rgba(217, 119, 6, 0.4)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
+    marginVertical: 20,
+  },
+  subtitle: {
+    fontSize: 18,
+    marginTop: 10,
+    color: "#8B4513",
+    fontWeight: "600",
   },
 });

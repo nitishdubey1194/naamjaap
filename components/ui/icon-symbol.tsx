@@ -18,7 +18,15 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+
+  // New icons
+  'arrow.triangle.2.circlepath': 'autorenew', // Automatic
+  'hand.point.up.left.fill': 'handyman',      // Manual
+  'info.circle.fill': 'info',               // Settings
+  'chart.bar.fill': 'insert-chart',           // Reports
+  '123.rectangle.fill': 'looks',  // 108 Jaap
 } as IconMapping;
+
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
