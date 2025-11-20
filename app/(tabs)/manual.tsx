@@ -2,8 +2,8 @@ import React, { useEffect } from "react";
 import { View, Text, Pressable, StyleSheet, Vibration } from "react-native";
 import { useAudioPlayer } from "expo-audio";
 import { useCounterStore } from "@/hooks/use-counter-store";
-
-const audioSource = require("../../assets/radha.mp3");
+import { useAudioStore } from "@/hooks/use-audio-store";
+import { audioList } from "@/config/audioList";
 
 export default function ManualCounterPage() {
   // Pull correct values from Zustand
@@ -11,7 +11,9 @@ export default function ManualCounterPage() {
   const increment = useCounterStore((s) => s.increment);
   const loadToday = useCounterStore((s) => s.loadTodayCount);
 
-  const player = useAudioPlayer(audioSource);
+  const { selectedAudio } = useAudioStore();
+  const audioFile = audioList.find((a: { id: string }) => a.id === selectedAudio)?.file;
+  const player = useAudioPlayer(audioFile);
 
   useEffect(() => {
     loadToday(); // Load today's count on mount
@@ -21,9 +23,9 @@ export default function ManualCounterPage() {
     increment(); // update Zustand count
 
     Vibration.vibrate(10);
-
+    const seek = selectedAudio === 'radha' ? 0.55 : 0
     try {
-      player.seekTo(0.7);
+      player.seekTo(seek);
       player.play();
     } catch (e) {
       console.log("Audio play error:", e);

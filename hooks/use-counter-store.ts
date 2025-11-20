@@ -9,48 +9,49 @@ interface CounterState {
 
 export const useCounterStore = create<CounterState>((set, get) => ({
   count: 0,
+
   loadTodayCount: () => {
     try {
       const today = new Date().toISOString().split("T")[0];
-      const result = db.getFirstSync<{ count: number }>(
-        "SELECT count FROM counter_logs WHERE date = ?",
+
+      const row = db.getFirstSync<{ count: number }>(
+        `SELECT count FROM counter_logs WHERE date = ? LIMIT 1`,
         [today]
       );
-      if (result !== undefined) {
-        set({ count: result?.count });
-      }
+
+      set({ count: row?.count ?? 0 });
     } catch (error) {
       console.error("Error loading today's count:", error);
     }
   },
+
   increment: () => {
     const today = new Date().toISOString().split("T")[0];
-    const currentCount = get().count;
-    const newCount = currentCount + 1;
-    
-    set({ count: newCount });
-    
+    const current = get().count;
+    const updated = current + 1;
+
+    set({ count: updated });
+
     try {
-      const exists = db.getFirstSync<{ id: number }>(
-        "SELECT id FROM counter_logs WHERE date = ?",
+      const existing = db.getFirstSync<{ id: number }>(
+        `SELECT id FROM counter_logs WHERE date = ? LIMIT 1`,
         [today]
       );
-      
-      if (exists) {
-        db.runSync("UPDATE counter_logs SET count = ? WHERE date = ?", [
-          newCount,
+
+      if (existing) {
+        db.runSync(`UPDATE counter_logs SET count = ? WHERE date = ?`, [
+          updated,
           today,
         ]);
       } else {
-        db.runSync("INSERT INTO counter_logs (count, date) VALUES (?, ?)", [
-          newCount,
+        db.runSync(`INSERT INTO counter_logs (date, count) VALUES (?, ?)`, [
           today,
+          updated,
         ]);
       }
     } catch (error) {
       console.error("Error updating count:", error);
-      // Revert the count if database update fails
-      set({ count: currentCount });
+      set({ count: current });
     }
   },
 }));

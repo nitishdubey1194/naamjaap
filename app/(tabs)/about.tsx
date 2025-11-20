@@ -6,11 +6,11 @@ export default function AboutPage() {
     <ScrollView style={styles.container} contentContainerStyle={styles.centerContent}>
       <View style={styles.inner}>
         <Text style={styles.title}>🙏 Naam Jaap Counter 🙏</Text>
-        <Text style={styles.subtitle}>v1.0.0</Text>
+        <Text style={styles.subtitle}>v1.0.2</Text>
 
         <Text style={styles.sectionTitle}>About</Text>
         <Text style={styles.text}>
-          A simple devotional app to track your daily Naam Jaap. Chant "Radha Radha" and maintain a peaceful rhythm every day.
+          A simple devotional app to track your daily Naam Jaap. Chant "Radha Radha", "Ram Ram" and maintain a peaceful rhythm every day.
         </Text>
 
         <Text style={styles.sectionTitle}>Features</Text>
