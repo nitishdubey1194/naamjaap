@@ -18,6 +18,11 @@ export const audioList = [
     id: "simran",
     name: "Waheguru Simran",
     file: require("../assets/waheguru.mp3"),
+  },
+  {
+    id: "kelikunj",
+    name: "KeliKunj Radha",
+    file: require("../assets/radha_keli_kunj.mp3"),
   }
 ] as const;
 

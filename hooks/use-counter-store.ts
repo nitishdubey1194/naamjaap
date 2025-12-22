@@ -5,6 +5,7 @@ interface CounterState {
   count: number;
   loadTodayCount: () => void;
   increment: () => void;
+  incrementBy: (value: number) => void;
 }
 
 export const useCounterStore = create<CounterState>((set, get) => ({
@@ -52,6 +53,37 @@ export const useCounterStore = create<CounterState>((set, get) => ({
     } catch (error) {
       console.error("Error updating count:", error);
       set({ count: current });
+    }
+  },
+  incrementBy: (value: number) => {
+    if (value <= 0) return;
+
+    const today = new Date().toISOString().split("T")[0];
+    const current = get().count;
+    const updated = current + value;
+
+    set({ count: updated });
+
+    try {
+      const existing = db.getFirstSync<{ id: number }>(
+        `SELECT id FROM counter_logs WHERE date = ? LIMIT 1`,
+        [today]
+      );
+
+      if (existing) {
+        db.runSync(`UPDATE counter_logs SET count = ? WHERE date = ?`, [
+          updated,
+          today,
+        ]);
+      } else {
+        db.runSync(`INSERT INTO counter_logs (date, count) VALUES (?, ?)`, [
+          today,
+          updated,
+        ]);
+      }
+    } catch (error) {
+      console.error("Error updating count:", error);
+      set({ count: current }); // rollback
     }
   },
 }));
